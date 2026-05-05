@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeviceHub | Access Portal</title>
+    <style>
+        :root {
+            --steam-blue: #1b2838;
+            --steam-dark: #171a21;
+            --steam-light-blue: #67c1f5;
+            --steam-green: #a3d06b;
+            --steam-text: #c6d4df;
+            --steam-error: #ff4d4d;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: url('Background.png') no-repeat center center fixed;
+            background-size: cover;
+            font-family: Arial, Helvetica, sans-serif; 
+            color: var(--steam-text); 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: var(--steam-dark);
+        }
+
+        
+        #msgBox {
+            width: 380px;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 2px;
+            text-align: center;
+            display: none;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--steam-light-blue);
+            color: #fff;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .form-container {
+            background-color: rgba(27, 40, 56, 0.95); 
+            backdrop-filter: blur(10px); 
+            width: 380px;
+            padding: 40px;
+            border-radius: 4px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8); 
+            border: 1px solid rgba(103, 193, 245, 0.2); 
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            box-sizing: border-box;
+        }
+
+        h2 {
+            margin: 0 0 30px 0;
+            font-size: 24px;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .input-group { margin-bottom: 25px; }
+
+        .input-group label {
+            display: block;
+            font-size: 11px;
+            color: var(--steam-light-blue);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid #000;
+            border-radius: 3px;
+            color: #fff;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .input-group input:focus { border-color: var(--steam-light-blue); }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(to right, #4c6b22, #5c7f2a);
+            border: none;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            border-radius: 2px;
+        }
+
+        .btn-primary:hover { background: #5c7f2a; filter: brightness(1.1); }
+
+        .toggle-text {
+            margin-top: 25px;
+            font-size: 13px;
+            color: #8f98a0;
+            text-align: center;
+        }
+
+        .toggle-text span { color: #fff; cursor: pointer; text-decoration: underline; }
+
+        .hidden { display: none; }
+
+        
+        #successOverlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--steam-dark);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .success-box {
+            text-align: center;
+            padding: 40px;
+            border-top: 3px solid var(--steam-green);
+            background: rgba(255,255,255,0.02);
+            width: 300px;
+        }
+
+        .loader-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            margin-top: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loader-fill {
+            position: absolute;
+            height: 100%;
+            width: 0%;
+            background: var(--steam-green);
+            animation: fillProgress 1.5s ease forwards;
+        }
+
+        @keyframes fillProgress { to { width: 100%; } }
+    </style>
+</head>
+<body>
+
+    
+    <div id="successOverlay">
+        <div class="success-box">
+            <h2 style="color: var(--steam-green); margin-bottom: 10px; font-size: 20px;">Login Successful</h2>
+            <p style="font-size: 14px; margin: 0;">Welcome to DeviceHub</p>
+            <div class="loader-bar"><div class="loader-fill"></div></div>
+        </div>
+    </div>
+
+    <div id="msgBox"></div>
+
+    
+    <div class="form-container" id="loginUI">
+        <h2>Sign In</h2>
+        <form id="loginForm">
+            <div class="input-group">
+                <label>Account Name</label>
+                <input type="text" name="user" required>
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" name="pass" required>
+            </div>
+            <button type="submit" class="btn-primary">Sign In</button>
+        </form>
+        <div class="toggle-text">New to DeviceHub? <span onclick="swap()">Create an account</span></div>
+    </div>
+
+    <!-- Registration UI -->
+    <div class="form-container hidden" id="regUI">
+        <h2>Create Account</h2>
+        <form id="regForm">
+            <div class="input-group">
+                <label>Account Name</label>
+                <input type="text" name="reg_user" required>
+            </div>
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" name="reg_email" required>
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" name="reg_pass" required>
+            </div>
+            <button type="submit" class="btn-primary">Register</button>
+        </form>
+        <div class="toggle-text">Already have an account? <span onclick="swap()">Sign In</span></div>
+    </div>
+
+    <script>
+        function swap() {
+            document.getElementById('loginUI').classList.toggle('hidden');
+            document.getElementById('regUI').classList.toggle('hidden');
+            document.getElementById('msgBox').style.display = 'none';
+        }
+
+        async function submitData(formId, action) {
+            const form = document.getElementById(formId);
+            const formData = new FormData(form);
+            formData.append('action', action);
+
+            try {
+                const response = await fetch('process.php', { method: 'POST', body: formData });
+                const result = await response.text();
+                
+                const msgBox = document.getElementById('msgBox');
+                
+                if (result.toLowerCase().includes("success")) {
+                    if (action === 'login') {
+                        
+                        document.getElementById('loginUI').style.opacity = '0';
+                        document.getElementById('loginUI').style.transform = 'translateY(-20px)';
+                        msgBox.style.display = 'none';
+                        
+                        
+                        setTimeout(() => {
+                            document.getElementById('successOverlay').style.display = 'flex';
+                        }, 300);
+
+                        
+                        setTimeout(() => {
+                            window.location.href = 'dashboard.php';
+                        }, 1800);
+                    } else {
+                        
+                        msgBox.innerText = result;
+                        msgBox.style.display = 'block';
+                        msgBox.style.borderColor = '#a3d06b'; // Success Green
+                        msgBox.style.color = '#a3d06b';
+                        
+                        
+                        setTimeout(swap, 2000);
+                    }
+                } else {
+                    
+                    msgBox.innerText = result;
+                    msgBox.style.display = 'block';
+                    msgBox.style.borderColor = '#ff4d4d'; // Error Red
+                    msgBox.style.color = '#ff4d4d';
+                }
+            } catch (error) {
+                console.error("Error:", error);
+            }
+        }
+
+        document.getElementById('loginForm').onsubmit = (e) => { 
+            e.preventDefault(); 
+            submitData('loginForm', 'login'); 
+        };
+
+        document.getElementById('regForm').onsubmit = (e) => { 
+            e.preventDefault(); 
+            submitData('regForm', 'register'); 
+        };
+    </script>
+</body>
+</html>
